@@ -1,8 +1,13 @@
+import { Outlet } from "react-router-dom";
+
 function MainLayout() {
   return (
     <>
-      <div>Navbar</div>
-      <main>Page Content</main>
+      <nav>Navbar</nav>
+
+      <main>
+        <Outlet />
+      </main>
     </>
   );
 }

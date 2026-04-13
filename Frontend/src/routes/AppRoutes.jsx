@@ -16,29 +16,37 @@ import CreateJob from "../pages/admin/CreateJob";
 // Route Guards
 import ProtectedRoute from "./ProtectedRoute";
 import AdminRoute from "./AdminRoute";
+import MainLayout from "../layouts/MainLayout";
 
 const AppRoutes = () => {
   return (
     <Routes>
-      
-      {/* Public Routes */}
-      <Route path="/" element={<Jobs />} />
+
+      {/* Routes WITH Navbar/Layout */}
+      <Route element={<MainLayout />}>
+
+        {/* Public */}
+        <Route path="/" element={<Jobs />} />
+        <Route path="/jobs/:id" element={<JobDetails />} />
+
+        {/* Protected */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/applications" element={<Applications />} />
+        </Route>
+
+        {/* Admin */}
+        <Route element={<AdminRoute />}>
+          <Route path="/admin" element={<Dashboard />} />
+          <Route path="/admin/jobs" element={<AdminJobs />} />
+          <Route path="/admin/jobs/create" element={<CreateJob />} />
+        </Route>
+
+      </Route>
+
+      {/* Routes WITHOUT Navbar */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/jobs/:id" element={<JobDetails />} />
-
-      {/* Protected Routes */}
-      <Route element={<ProtectedRoute />}>
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/applications" element={<Applications />} />
-      </Route>
-
-      {/* Admin Routes */}
-      <Route element={<AdminRoute />}>
-        <Route path="/admin" element={<Dashboard />} />
-        <Route path="/admin/jobs" element={<AdminJobs />} />
-        <Route path="/admin/jobs/create" element={<CreateJob />} />
-      </Route>
 
     </Routes>
   );
