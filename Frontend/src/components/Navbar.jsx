@@ -1,11 +1,19 @@
-import { Link } from "react-router-dom";
-import { getUser } from "../utils/auth";
+import { Link, useNavigate } from "react-router-dom";
+import { useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
 
 const Navbar = () => {
-  const user = getUser();
+  const { user, logout } = useContext(AuthContext);
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
   return (
     <nav className="navbar">
+      
       {/* Left */}
       <div className="navbar-left">
         <Link to="/">JobPortal</Link>
@@ -13,6 +21,7 @@ const Navbar = () => {
 
       {/* Right */}
       <div className="navbar-right">
+
         {!user && (
           <>
             <Link to="/login">Login</Link>
@@ -23,16 +32,17 @@ const Navbar = () => {
         {user && user.role === "user" && (
           <>
             <Link to="/profile">Profile</Link>
-            <button>Logout</button>
+            <button onClick={handleLogout}>Logout</button>
           </>
         )}
 
         {user && user.role === "admin" && (
           <>
             <Link to="/admin">Dashboard</Link>
-            <button>Logout</button>
+            <button onClick={handleLogout}>Logout</button>
           </>
         )}
+
       </div>
     </nav>
   );
