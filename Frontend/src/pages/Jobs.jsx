@@ -1,29 +1,67 @@
+import { useEffect, useState } from "react";
+import API from "../services/api";
+
 const Jobs = () => {
+  const [jobs, setJobs] = useState([]);
+  const [search, setSearch] = useState("");
+  const [error, setError] = useState("");
+
+  // fetch jobs
+  const fetchJobs = async (query = "") => {
+    try {
+      setError("");
+
+      const res = await API.get(`/jobs?search=${query}`);
+      setJobs(res.data.jobs || []);
+    } catch (err) {
+      setError("Failed to load jobs");
+    }
+  };
+
+  // load on page open
+  useEffect(() => {
+    fetchJobs();
+  }, []);
+
   return (
     <div className="jobs-container">
 
-      {/* Header */}
       <div className="jobs-header">
         <h2>Find Your Dream Job</h2>
-        <p>Browse through latest opportunities</p>
+        <p>Browse latest opportunities</p>
       </div>
 
       {/* Search */}
       <div className="jobs-search">
-        <input type="text" placeholder="Search jobs..." />
+        <input
+          type="text"
+          placeholder="Search jobs..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+
+        <button onClick={() => fetchJobs(search)}>
+          Search
+        </button>
       </div>
 
-      {/* Jobs Grid */}
-      <div className="jobs-grid">
-        
-        {/* Job Card (dummy for now) */}
-        <div className="job-card">
-          <h3>Frontend Developer</h3>
-          <p>Google</p>
-          <p>Bangalore</p>
-          <button>View Details</button>
-        </div>
+      {/* Error */}
+      {error && <p style={{ color: "red" }}>{error}</p>}
 
+      {/* Jobs */}
+      <div className="jobs-grid">
+        {jobs.length === 0 ? (
+          <p>No jobs found</p>
+        ) : (
+          jobs.map((job) => (
+            <div key={job._id} className="job-card">
+              <h3>{job.title}</h3>
+              <p>{job.company}</p>
+              <p>{job.location}</p>
+              <button>View Details</button>
+            </div>
+          ))
+        )}
       </div>
 
     </div>
