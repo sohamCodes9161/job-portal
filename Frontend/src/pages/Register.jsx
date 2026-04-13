@@ -1,36 +1,98 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import API from "../services/api";
 
 const Register = () => {
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+
+  const handleChange = (e) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (form.password !== form.confirmPassword) {
+      alert("Passwords do not match");
+      return;
+    }
+
+    try {
+      const res = await API.post("/users/register", {
+        name: form.name,
+        email: form.email,
+        password: form.password,
+      });
+
+      alert("Registration successful");
+      navigate("/login"); // redirect to login
+    } catch (err) {
+      console.error(err);
+      alert("Registration failed");
+    }
+  };
+
   return (
     <div className="auth-container">
       <div className="auth-card">
         <h2>Create Account</h2>
         <p className="auth-subtitle">Sign up to get started</p>
 
-        <form className="auth-form">
+        <form className="auth-form" onSubmit={handleSubmit}>
           
           <div className="form-group">
             <label>Name</label>
-            <input type="text" placeholder="Enter your name" />
+            <input
+              type="text"
+              name="name"
+              placeholder="Enter your name"
+              onChange={handleChange}
+            />
           </div>
 
           <div className="form-group">
             <label>Email</label>
-            <input type="email" placeholder="Enter your email" />
+            <input
+              type="email"
+              name="email"
+              placeholder="Enter your email"
+              onChange={handleChange}
+            />
           </div>
 
           <div className="form-group">
             <label>Password</label>
-            <input type="password" placeholder="Create a password" />
+            <input
+              type="password"
+              name="password"
+              placeholder="Create a password"
+              onChange={handleChange}
+            />
           </div>
 
-          {/* Optional but recommended */}
           <div className="form-group">
             <label>Confirm Password</label>
-            <input type="password" placeholder="Confirm your password" />
+            <input
+              type="password"
+              name="confirmPassword"
+              placeholder="Confirm your password"
+              onChange={handleChange}
+            />
           </div>
 
-          <button className="auth-button">Register</button>
+          <button type="submit" className="auth-button">
+            Register
+          </button>
         </form>
 
         <p className="auth-footer">

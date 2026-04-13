@@ -4,6 +4,7 @@ import API from "../services/api";
 
 const Login = () => {
   const navigate = useNavigate();
+  const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
     email: "",
@@ -23,14 +24,12 @@ const Login = () => {
     try {
       const res = await API.post("/users/login", formData);
 
-      // store token & user
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
 
-      // redirect
       navigate("/");
     } catch (error) {
-      console.log(error.response?.data?.message || "Login failed");
+      setError(error.response?.data?.message || "Login failed");
     }
   };
 
@@ -38,34 +37,31 @@ const Login = () => {
     <div className="auth-container">
       <div className="auth-card">
         <h2>Welcome Back</h2>
-        <p className="auth-subtitle">Login to your account</p>
+
+        {error && <p className="error">{error}</p>}
 
         <form className="auth-form" onSubmit={handleSubmit}>
           
-          <div className="form-group">
-            <label>Email</label>
-            <input
-              type="email"
-              name="email"
-              placeholder="Enter your email"
-              onChange={handleChange}
-            />
-          </div>
+          <input
+            type="email"
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
+            placeholder="Enter your email"
+          />
 
-          <div className="form-group">
-            <label>Password</label>
-            <input
-              type="password"
-              name="password"
-              placeholder="Enter your password"
-              onChange={handleChange}
-            />
-          </div>
+          <input
+            type="password"
+            name="password"
+            value={formData.password}
+            onChange={handleChange}
+            placeholder="Enter your password"
+          />
 
-          <button className="auth-button">Login</button>
+          <button type="submit">Login</button>
         </form>
 
-        <p className="auth-footer">
+        <p>
           Don't have an account? <Link to="/register">Register</Link>
         </p>
       </div>
