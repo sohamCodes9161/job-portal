@@ -1,5 +1,6 @@
 /* Reset + Base Styles */
 
+
 * {
   margin: 0;
   padding: 0;
@@ -64,11 +65,12 @@ body {
 /* Auth Pages */
 
 .auth-container {
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
   background: #f3f4f6;
+  padding: 20px;
 }
 
 .auth-card {
@@ -221,5 +223,53 @@ body {
 }
 
 .job-card button:hover {
+  background: #374151;
+}
+
+/* Job Details */
+
+.job-details-container {
+  display: flex;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.job-details-card {
+  max-width: 800px;
+  width: 100%;
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+.job-details-card h2 {
+  margin-bottom: 10px;
+}
+
+.job-meta {
+  color: #6b7280;
+  margin-bottom: 20px;
+}
+
+.job-section {
+  margin-bottom: 20px;
+}
+
+.job-section h4 {
+  margin-bottom: 5px;
+}
+
+.apply-btn {
+  margin-top: 20px;
+  padding: 12px 16px;
+  background: #111827;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.apply-btn:hover {
   background: #374151;
 }

@@ -36,27 +36,27 @@ export const createJob = asyncHandler(async (req, res, next) => {
 
 
 export const getAllJobs = asyncHandler(async (req, res, next) => {
+  const resultPerPage = 5;
 
-    const resultPerPage = 5;
+  console.log("QUERY:", req.query); // 👈 ADD THIS
 
-    const apiFeatures = new ApiFeatures(Job.find(), req.query)
-      .search()
-      .filter()
-      .sort()
-      .pagination(resultPerPage);
+  const apiFeatures = new ApiFeatures(Job.find(), req.query)
+    .search()
+    .filter()
+    .sort()
+    .pagination(resultPerPage);
 
-    const jobs = await apiFeatures.query.populate(
-      "createdBy",
-      "name email"
-    );
+  const jobs = await apiFeatures.query.populate(
+    "createdBy",
+    "name email"
+  );
 
-    res.status(200).json({
-      success: true,
-      count: jobs.length,
-      jobs,
-    });
+  res.status(200).json({
+    success: true,
+    count: jobs.length,
+    jobs,
+  });
 });
-
 export const getJobById = asyncHandler(async (req, res, next) => {
 
     const job = await Job.findById(req.params.id).populate(

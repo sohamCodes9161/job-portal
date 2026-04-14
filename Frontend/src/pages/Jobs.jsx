@@ -40,8 +40,13 @@ const Jobs = () => {
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        <button onClick={() => fetchJobs(search)}>
-          Search
+        <button
+        onClick={() => {
+            console.log("Searching:", search);
+            fetchJobs(search);
+        }}
+        >
+        Search
         </button>
       </div>
 

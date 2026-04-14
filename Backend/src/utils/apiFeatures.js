@@ -5,39 +5,40 @@ class ApiFeatures {
   }
 
   // 🔍 Search
-  search() {
-    if (this.queryString.keyword) {
-      const keyword = this.queryString.keyword;
+search() {
+  if (this.queryString.search) {
+    const keyword = this.queryString.search;
 
-      this.query = this.query.find({
-        $or: [
-          { title: { $regex: keyword, $options: "i" } },
-          { company: { $regex: keyword, $options: "i" } },
-        ],
-      });
-    }
-    return this;
+    this.query = this.query.find({
+      $or: [
+        { title: { $regex: keyword, $options: "i" } },
+        { company: { $regex: keyword, $options: "i" } },
+      ],
+    });
   }
+
+  return this;
+}
 
   // 🎯 Filter
-  filter() {
-    let queryObj = { ...this.queryString };
+filter() {
+  const queryObj = { ...this.queryString };
 
-    // remove unwanted fields
-    const excludedFields = ["keyword", "page", "limit", "sort"];
-    excludedFields.forEach((el) => delete queryObj[el]);
+  const excludedFields = ["search", "page", "limit", "sort"];
+  excludedFields.forEach((el) => delete queryObj[el]);
 
-    // salary filter (gte, lte)
-    let queryStr = JSON.stringify(queryObj);
-    queryStr = queryStr.replace(
-      /\b(gte|lte|gt|lt)\b/g,
-      (match) => `$${match}`
-    );
+  let queryStr = JSON.stringify(queryObj);
+  queryStr = queryStr.replace(
+    /\b(gte|lte|gt|lt)\b/g,
+    (match) => `$${match}`
+  );
 
-    this.query = this.query.find(JSON.parse(queryStr));
+  const filters = JSON.parse(queryStr);
 
-    return this;
-  }
+  this.query = this.query.find(filters);
+
+  return this;
+}
 
   // 📄 Pagination
   pagination(resultPerPage = 10) {

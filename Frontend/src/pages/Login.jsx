@@ -41,29 +41,37 @@ const Login = () => {
         {error && <p className="error">{error}</p>}
 
         <form className="auth-form" onSubmit={handleSubmit}>
-          
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            placeholder="Enter your email"
-          />
+          <div className="form-group">
+            <label>Email</label>
+            <input
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              placeholder="Enter your email"
+            />
+          </div>
 
-          <input
-            type="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            placeholder="Enter your password"
-          />
+          <div className="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              placeholder="Enter your password"
+            />
+          </div>
 
-          <button type="submit">Login</button>
+          <button type="submit" className="auth-button">Login</button>
         </form>
 
-        <p>
-          Don't have an account? <Link to="/register">Register</Link>
-        </p>
+        <div className="auth-footer">
+          <p>
+            Don't have an account? <Link to="/register">Register</Link>
+          </p>
+        </div>
+
       </div>
     </div>
   );
