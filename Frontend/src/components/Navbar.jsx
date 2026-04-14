@@ -13,7 +13,7 @@ const Navbar = () => {
 
   return (
     <nav className="navbar">
-      
+
       {/* Left */}
       <div className="navbar-left">
         <Link to="/">JobPortal</Link>
@@ -40,6 +40,13 @@ const Navbar = () => {
           <>
             <Link to="/admin">Dashboard</Link>
             <button onClick={handleLogout}>Logout</button>
+          </>
+        )}
+
+        {user && user.role === "user" && (
+          <>
+            <Link to="/">Jobs</Link>
+            <Link to="/applications">Applications</Link>
           </>
         )}
 
