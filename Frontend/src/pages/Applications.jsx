@@ -46,9 +46,9 @@ const Applications = () => {
               <h3>{app.job?.title}</h3>
               <p>{app.job?.company}</p>
 
-              <p className="status">
-                Status: {app.status}
-              </p>
+              <span className={`status-badge ${app.status}`}>
+                {app.status}
+              </span>
 
               <p className="date">
                 Applied on: {new Date(app.createdAt).toLocaleDateString()}
