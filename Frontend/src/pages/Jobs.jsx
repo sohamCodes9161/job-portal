@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import API from "../services/api";
 import { Link } from "react-router-dom";
 import Loader from "../components/Loader";
-
+import JobCardSkeleton from "../components/JobCardSkeleton";
 
 const Jobs = () => {
 
@@ -30,7 +30,15 @@ const Jobs = () => {
     fetchJobs();
   }, []);
 
-  if (loading) return <Loader />;
+if (loading) {
+  return (
+    <div className="jobs-grid">
+      {[...Array(6)].map((_, i) => (
+        <JobCardSkeleton key={i} />
+      ))}
+    </div>
+  );
+}
   if (error) return <p>{error}</p>;
 
 
