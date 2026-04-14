@@ -4,7 +4,7 @@ import API from "../services/api";
 import { useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
-
+import Loader from "../components/Loader";
 
 const JobDetails = () => {
   const { id } = useParams();
@@ -13,6 +13,8 @@ const JobDetails = () => {
   const [error, setError] = useState("");
   const { user, token } = useContext(AuthContext);
   const [applied, setApplied] = useState(false);
+  const [loading, setLoading] = useState(true);
+
   const navigate = useNavigate();
 
   const [message, setMessage] = useState("");
@@ -43,11 +45,13 @@ const JobDetails = () => {
   const fetchJob = async () => {
     try {
       setError("");
-
+      setLoading(true);
       const res = await API.get(`/jobs/${id}`);
       setJob(res.data.job);
     } catch (err) {
       setError("Failed to load job details");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -55,9 +59,8 @@ const JobDetails = () => {
     fetchJob();
   }, [id]);
 
-  if (error) return <p style={{ color: "red" }}>{error}</p>;
-
-  if (!job) return <p>Loading...</p>;
+  if (loading) return <Loader />;
+  if (error) return <p>{error}</p>;
 
   return (
     <div className="job-details-container">

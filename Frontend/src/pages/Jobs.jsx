@@ -1,22 +1,27 @@
 import { useEffect, useState } from "react";
 import API from "../services/api";
 import { Link } from "react-router-dom";
+import Loader from "../components/Loader";
 
 
 const Jobs = () => {
+
   const [jobs, setJobs] = useState([]);
   const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
   // fetch jobs
   const fetchJobs = async (query = "") => {
     try {
       setError("");
+      setLoading(true);
 
       const res = await API.get(`/jobs?search=${query}`);
       setJobs(res.data.jobs || []);
     } catch (err) {
       setError("Failed to load jobs");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -24,6 +29,10 @@ const Jobs = () => {
   useEffect(() => {
     fetchJobs();
   }, []);
+
+  if (loading) return <Loader />;
+  if (error) return <p>{error}</p>;
+
 
   return (
     <div className="jobs-container">
@@ -69,7 +78,7 @@ const Jobs = () => {
               <Link to={`/jobs/${job._id}`}>
                 <button>View Details</button>
               </Link>
-              
+
             </div>
           ))
         )}

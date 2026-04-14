@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import API from "../services/api";
+import Loader from "../components/Loader"; // ✅ import loader
 
 const Register = () => {
   const navigate = useNavigate();
@@ -11,6 +12,8 @@ const Register = () => {
     password: "",
     confirmPassword: "",
   });
+
+  const [loading, setLoading] = useState(false); // ✅ loading state
 
   const handleChange = (e) => {
     setForm({
@@ -28,17 +31,21 @@ const Register = () => {
     }
 
     try {
-      const res = await API.post("/users/register", {
+      setLoading(true); // ✅ start loading
+
+      await API.post("/users/register", {
         name: form.name,
         email: form.email,
         password: form.password,
       });
 
       alert("Registration successful");
-      navigate("/login"); // redirect to login
+      navigate("/login");
     } catch (err) {
       console.error(err);
       alert("Registration failed");
+    } finally {
+      setLoading(false); // ✅ stop loading
     }
   };
 
@@ -57,6 +64,7 @@ const Register = () => {
               name="name"
               placeholder="Enter your name"
               onChange={handleChange}
+              required
             />
           </div>
 
@@ -67,6 +75,7 @@ const Register = () => {
               name="email"
               placeholder="Enter your email"
               onChange={handleChange}
+              required
             />
           </div>
 
@@ -77,6 +86,7 @@ const Register = () => {
               name="password"
               placeholder="Create a password"
               onChange={handleChange}
+              required
             />
           </div>
 
@@ -87,13 +97,17 @@ const Register = () => {
               name="confirmPassword"
               placeholder="Confirm your password"
               onChange={handleChange}
+              required
             />
           </div>
 
-          <button type="submit" className="auth-button">
-            Register
+          <button type="submit" className="auth-button" disabled={loading}>
+            {loading ? "Registering..." : "Register"}
           </button>
         </form>
+
+        {/* ✅ Loader shows only during API call */}
+        {loading && <Loader />}
 
         <p className="auth-footer">
           Already have an account? <Link to="/login">Login</Link>

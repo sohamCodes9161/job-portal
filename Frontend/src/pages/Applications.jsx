@@ -2,17 +2,18 @@ import { useEffect, useState, useContext } from "react";
 import API from "../services/api";
 import { AuthContext } from "../context/AuthContext";
 import { Link } from "react-router-dom";
-
+import Loader from "../components/Loader";
 const Applications = () => {
   const { token } = useContext(AuthContext);
 
   const [applications, setApplications] = useState([]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const fetchApplications = async () => {
     try {
       setError("");
-
+      setLoading(true);
       const res = await API.get("/jobs/getmyapplications", {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -22,13 +23,16 @@ const Applications = () => {
       setApplications(res.data.applications || []);
     } catch (err) {
       setError("Failed to load applications");
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
     fetchApplications();
   }, []);
-
+  if (loading) return <Loader />;
+  if (error) return <p>{error}</p>;
   return (
     <div className="applications-container">
 
@@ -38,7 +42,9 @@ const Applications = () => {
 
       <div className="applications-list">
         {applications.length === 0 ? (
-          <p>No applications yet</p>
+          <p style={{ textAlign: "center", color: "#6b7280" }}>
+            You haven't applied to any jobs yet.
+          </p>
         ) : (
           applications.map((app) => (
             <div key={app._id} className="application-card">
