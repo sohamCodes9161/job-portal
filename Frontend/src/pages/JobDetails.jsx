@@ -1,12 +1,44 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import API from "../services/api";
+import { useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
+import { useNavigate } from "react-router-dom";
+
 
 const JobDetails = () => {
   const { id } = useParams();
 
   const [job, setJob] = useState(null);
   const [error, setError] = useState("");
+  const { user, token } = useContext(AuthContext);
+  const [applied, setApplied] = useState(false);
+  const navigate = useNavigate();
+
+  const [message, setMessage] = useState("");
+
+  const handleApply = async () => {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+
+    try {
+      const res = await API.post(
+        `/jobs/${id}/apply`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      setApplied(true);
+      setMessage("Applied successfully!");
+    } catch (err) {
+      setMessage(err.response?.data?.message || "Application failed");
+    }
+  };
 
   const fetchJob = async () => {
     try {
@@ -51,7 +83,15 @@ const JobDetails = () => {
           <p>{job.salary || "Not specified"}</p>
         </div>
 
-        <button className="apply-btn">Apply Now</button>
+        <button
+          className="apply-btn"
+          onClick={handleApply}
+          disabled={applied}
+        >
+          {applied ? "Applied" : "Apply Now"}
+        </button>
+
+        {message && <p style={{ marginTop: "10px" }}>{message}</p>}
 
       </div>
     </div>

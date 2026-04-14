@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import API from "../services/api";
+import { Link } from "react-router-dom";
+
 
 const Jobs = () => {
   const [jobs, setJobs] = useState([]);
@@ -41,12 +43,12 @@ const Jobs = () => {
         />
 
         <button
-        onClick={() => {
+          onClick={() => {
             console.log("Searching:", search);
             fetchJobs(search);
-        }}
+          }}
         >
-        Search
+          Search
         </button>
       </div>
 
@@ -63,7 +65,11 @@ const Jobs = () => {
               <h3>{job.title}</h3>
               <p>{job.company}</p>
               <p>{job.location}</p>
-              <button>View Details</button>
+
+              <Link to={`/jobs/${job._id}`}>
+                <button>View Details</button>
+              </Link>
+              
             </div>
           ))
         )}
