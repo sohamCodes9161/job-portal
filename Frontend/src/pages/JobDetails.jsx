@@ -5,7 +5,7 @@ import { useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import Loader from "../components/Loader";
-
+import JobDetailsSkeleton from "../components/JobDetailsSkeleton";
 const JobDetails = () => {
   const { id } = useParams();
 
@@ -58,8 +58,7 @@ const JobDetails = () => {
   useEffect(() => {
     fetchJob();
   }, [id]);
-
-  if (loading) return <Loader />;
+  if (loading) return <JobDetailsSkeleton />;
   if (error) return <p>{error}</p>;
 
   return (

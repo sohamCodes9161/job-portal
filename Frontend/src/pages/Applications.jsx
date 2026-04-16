@@ -2,7 +2,7 @@ import { useEffect, useState, useContext } from "react";
 import API from "../services/api";
 import { AuthContext } from "../context/AuthContext";
 import { Link } from "react-router-dom";
-import Loader from "../components/Loader";
+import ApplicationSkeleton from "../components/ApplicationSkeleton";
 const Applications = () => {
   const { token } = useContext(AuthContext);
 
@@ -31,7 +31,15 @@ const Applications = () => {
   useEffect(() => {
     fetchApplications();
   }, []);
-  if (loading) return <Loader />;
+ if (loading) {
+  return (
+    <div className="applications-list">
+      {[...Array(5)].map((_, i) => (
+        <ApplicationSkeleton key={i} />
+      ))}
+    </div>
+  );
+}
   if (error) return <p>{error}</p>;
   return (
     <div className="applications-container">
