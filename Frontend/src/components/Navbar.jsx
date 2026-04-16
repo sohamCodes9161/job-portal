@@ -39,6 +39,8 @@ const Navbar = () => {
         {user && user.role === "admin" && (
           <>
             <Link to="/admin">Dashboard</Link>
+            <Link to="/admin/jobs">Manage Jobs</Link>
+            <Link to="/admin/jobs/create">Create Job</Link>
             <button onClick={handleLogout}>Logout</button>
           </>
         )}

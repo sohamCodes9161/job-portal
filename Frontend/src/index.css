@@ -573,3 +573,14 @@ button:active {
   border-radius: 8px;
   cursor: pointer;
 }
+
+nav a {
+  margin-right: 15px;
+  text-decoration: none;
+  color: #111827;
+  font-weight: 500;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
