@@ -93,7 +93,15 @@ export const updateJob = asyncHandler(async (req, res, next) => {
     });
 
 });
+export const getMyJobs = asyncHandler(async (req, res) => {
+  const jobs = await Job.find({ createdBy: req.user._id });
 
+  res.status(200).json({
+    success: true,
+    count: jobs.length,
+    jobs,
+  });
+});
 export const deleteJob = asyncHandler(async (req, res, next) => {
 
     const job = req.job; // from middleware

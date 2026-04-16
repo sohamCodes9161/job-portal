@@ -7,6 +7,7 @@ import {
   getJobById,
   updateJob,
   deleteJob,
+  getMyJobs, // ✅ ADD THIS
 } from "../controllers/job.controller.js";
 
 import {
@@ -26,51 +27,51 @@ import {
 
 import { authorizeRoles } from "../middleware/role.middleware.js";
 
-
-
 const router = express.Router();
-
 
 // ================= JOB ROUTES =================
 
-// Get all jobs
+// 🌍 Public
 router.get("/", getAllJobs);
+
+// 🧑‍💼 Admin - MY JOBS (ADD THIS HERE)
+router.get(
+  "/my-jobs",
+  authMiddleware,
+  authorizeRoles("admin"),
+  getMyJobs
+);
 
 // Create job (admin only)
 router.post("/", authMiddleware, authorizeRoles("admin"), createJob);
 
-
 // Update job (admin + owner)
 router.put(
-    "/:id",
-    authMiddleware,
-    authorizeRoles("admin"),
-    checkJobOwnership,
-    updateJob
+  "/:id",
+  authMiddleware,
+  authorizeRoles("admin"),
+  checkJobOwnership,
+  updateJob
 );
 
 // Delete job (admin + owner)
 router.delete(
-    "/:id",
-    authMiddleware,
-    authorizeRoles("admin"),
-    checkJobOwnership,
-    deleteJob
+  "/:id",
+  authMiddleware,
+  authorizeRoles("admin"),
+  checkJobOwnership,
+  deleteJob
 );
-
 
 // ================= APPLICATION ROUTES =================
 
-// Apply to a job
+// Apply to job
 router.post("/:id/apply", authMiddleware, applyToJob);
 
 // Get my applications
 router.get("/getmyapplications", authMiddleware, getMyApplications);
 
-// Get single job
-router.get("/:id", validateObjectId("id"), getJobById);
-
-// Get applicants of a job (admin + owner)
+// Get applicants (admin + owner)
 router.get(
   "/:id/applicants",
   authMiddleware,
@@ -79,7 +80,7 @@ router.get(
   getJobApplicants
 );
 
-// Update application status (admin only)
+// Update application status
 router.put(
   "/:id/update",
   authMiddleware,
@@ -88,8 +89,7 @@ router.put(
   updateApplicationStatus
 );
 
+// ❗ KEEP THIS LAST
+router.get("/:id", validateObjectId("id"), getJobById);
 
-
-
-// ✅ VERY IMPORTANT (this fixes your error)
 export default router;
