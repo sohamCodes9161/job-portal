@@ -38,22 +38,20 @@ const AdminJobs = () => {
   // delete job
   const handleDelete = async (id) => {
     try {
-
       await API.delete(`/jobs/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
-      console.log("Deleting job:", id);
 
       // remove from UI instantly
-      setJobs(jobs.filter((job) => job._id !== id));
+      setJobs((prev) => prev.filter((job) => job._id !== id));
 
     } catch (err) {
-      alert("Failed to delete job");
+      console.log(err.response);
+      alert(err.response?.data?.message || "Delete failed");
     }
   };
-
   if (loading) return <p>Loading jobs...</p>;
 
   return (
@@ -73,11 +71,9 @@ const AdminJobs = () => {
               <p>{job.company}</p>
               <p>{job.location}</p>
 
-              <div style={{ marginTop: "10px" }}>
-                <button onClick={() => handleDelete(job._id)}>
-                  Delete
-                </button>
-              </div>
+              <button className="delete-btn" onClick={() => handleDelete(job._id)}>
+                Delete
+              </button>
 
             </div>
           ))
