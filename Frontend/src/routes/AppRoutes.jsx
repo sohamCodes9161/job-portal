@@ -12,6 +12,7 @@ import Applications from "../pages/Applications";
 import Dashboard from "../pages/admin/Dashboard";
 import AdminJobs from "../pages/admin/Jobs";
 import CreateJob from "../pages/admin/CreateJob";
+import Applicants from "../pages/admin/Applicants"; // ✅ ADD THIS
 
 // Route Guards
 import ProtectedRoute from "./ProtectedRoute";
@@ -40,6 +41,12 @@ const AppRoutes = () => {
           <Route path="/admin" element={<Dashboard />} />
           <Route path="/admin/jobs" element={<AdminJobs />} />
           <Route path="/admin/jobs/create" element={<CreateJob />} />
+
+          {/* ✅ NEW ROUTE */}
+          <Route
+            path="/admin/jobs/:id/applicants"
+            element={<Applicants />}
+          />
         </Route>
 
       </Route>
