@@ -54,7 +54,13 @@ const AdminJobs = () => {
     }
   };
 
-  if (loading) return <p>Loading jobs...</p>;
+  if (loading) {
+    return (
+      <div className="loading-container">
+        <div className="loader"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="applications-container">
@@ -64,7 +70,10 @@ const AdminJobs = () => {
 
       <div className="applications-list">
         {jobs.length === 0 ? (
-          <p>No jobs available</p>
+          <div className="empty-state">
+            <h3>No jobs yet</h3>
+            <p>Create your first job to get started</p>
+          </div>
         ) : (
           jobs.map((job) => (
             <div key={job._id} className="job-card">

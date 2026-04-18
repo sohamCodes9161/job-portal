@@ -16,12 +16,13 @@ const Navbar = () => {
 
       {/* Left */}
       <div className="navbar-left">
-        <Link to="/">JobPortal</Link>
+        <Link to="/" className="logo">JobPortal</Link>
       </div>
 
       {/* Right */}
       <div className="navbar-right">
 
+        {/* Guest */}
         {!user && (
           <>
             <Link to="/login">Login</Link>
@@ -29,26 +30,23 @@ const Navbar = () => {
           </>
         )}
 
+        {/* Normal User */}
         {user && user.role === "user" && (
           <>
+            <Link to="/">Jobs</Link>
+            <Link to="/applications">Applications</Link>
             <Link to="/profile">Profile</Link>
             <button onClick={handleLogout}>Logout</button>
           </>
         )}
 
+        {/* Admin */}
         {user && user.role === "admin" && (
           <>
             <Link to="/admin">Dashboard</Link>
             <Link to="/admin/jobs">Manage Jobs</Link>
             <Link to="/admin/jobs/create">Create Job</Link>
             <button onClick={handleLogout}>Logout</button>
-          </>
-        )}
-
-        {user && user.role === "user" && (
-          <>
-            <Link to="/">Jobs</Link>
-            <Link to="/applications">Applications</Link>
           </>
         )}
 

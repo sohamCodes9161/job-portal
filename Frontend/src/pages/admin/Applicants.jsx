@@ -31,8 +31,13 @@ const Applicants = () => {
     useEffect(() => {
         fetchApplicants();
     }, []);
-
-    if (loading) return <p>Loading applicants...</p>;
+    if (loading) {
+        return (
+            <div className="loading-container">
+                <div className="loader"></div>
+            </div>
+        );
+    }
     const updateStatus = async (applicationId, status) => {
         try {
             await API.put(
