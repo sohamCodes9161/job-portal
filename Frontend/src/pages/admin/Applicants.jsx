@@ -4,53 +4,89 @@ import API from "../../services/api";
 import { AuthContext } from "../../context/AuthContext";
 
 const Applicants = () => {
-  const { id } = useParams();
-  const { token } = useContext(AuthContext);
+    const { id } = useParams();
+    const { token } = useContext(AuthContext);
 
-  const [applicants, setApplicants] = useState([]);
-  const [loading, setLoading] = useState(true);
+    const [applicants, setApplicants] = useState([]);
+    const [loading, setLoading] = useState(true);
 
-  const fetchApplicants = async () => {
-    try {
-      const res = await API.get(`/jobs/${id}/applicants`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+    const fetchApplicants = async () => {
+        try {
+            const res = await API.get(`/jobs/${id}/applicants`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
 
-      console.log("Applicants:", res.data);
+            console.log("Applicants:", res.data);
 
-      setApplicants(res.data.applications || []);
-    } catch (err) {
-      console.log(err.response);
-    } finally {
-      setLoading(false);
-    }
-  };
+            setApplicants(res.data.applications || []);
+        } catch (err) {
+            console.log(err.response);
+        } finally {
+            setLoading(false);
+        }
+    };
 
-  useEffect(() => {
-    fetchApplicants();
-  }, []);
+    useEffect(() => {
+        fetchApplicants();
+    }, []);
 
-  if (loading) return <p>Loading applicants...</p>;
+    if (loading) return <p>Loading applicants...</p>;
+    const updateStatus = async (applicationId, status) => {
+        try {
+            await API.put(
+                `/jobs/${applicationId}/update`,
+                { status },
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                }
+            );
 
-  return (
-    <div className="applications-container">
-      <h2>Applicants</h2>
+            // instant UI update
+            setApplicants((prev) =>
+                prev.map((app) =>
+                    app._id === applicationId ? { ...app, status } : app
+                )
+            );
 
-      {applicants.length === 0 ? (
-        <p>No applicants yet</p>
-      ) : (
-        applicants.map((app) => (
-          <div key={app._id} className="application-card">
-            <h3>{app.user?.name}</h3>
-            <p>{app.user?.email}</p>
-            <p>Status: {app.status}</p>
-          </div>
-        ))
-      )}
-    </div>
-  );
+        } catch (err) {
+            console.log(err.response);
+            alert("Failed to update status");
+        }
+    };
+    return (
+        <div className="applications-container">
+            <h2>Applicants</h2>
+
+            {applicants.length === 0 ? (
+                <p>No applicants yet</p>
+            ) : (
+                applicants.map((app) => (
+                    <div key={app._id} className="application-card">
+                        <h3>{app.user?.name}</h3>
+                        <p>{app.user?.email}</p>
+                        <span className={`status-badge ${app.status}`}>
+                            {app.status}
+                        </span>
+                        {app.status === "pending" && (
+                            <div className="actions">
+                                <button onClick={() => updateStatus(app._id, "accepted")}>
+                                    Accept
+                                </button>
+
+                                <button onClick={() => updateStatus(app._id, "rejected")}>
+                                    Reject
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                ))
+            )}
+        </div>
+    );
 };
 
 export default Applicants;

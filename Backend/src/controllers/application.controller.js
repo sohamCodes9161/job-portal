@@ -36,53 +36,57 @@ export const applyToJob = asyncHandler(async (req, res, next) => {
 
 export const getMyApplications = asyncHandler(async (req, res, next) => {
 
-    const applications = await Application.find({ user: req.user._id })
-      .populate("job");
+  const applications = await Application.find({ user: req.user._id })
+    .populate("job");
 
-    res.status(200).json({
-      success: true,
-      count: applications.length,
-      applications,
-    });
-  
+  res.status(200).json({
+    success: true,
+    count: applications.length,
+    applications,
+  });
+
 });
 
 export const getJobApplicants = asyncHandler(async (req, res, next) => {
-  
-    const jobId = req.params.id;
 
-    const applications = await Application.find({ job: jobId })
-      .populate("user", "name email");
+  const jobId = req.params.id;
 
-    res.status(200).json({
-      success: true,
-      count: applications.length,
-      applications,
-    });
-  
+  const applications = await Application.find({ job: jobId })
+    .populate("user", "name email");
+
+  res.status(200).json({
+    success: true,
+    count: applications.length,
+    applications,
+  });
+
 });
 
 export const updateApplicationStatus = asyncHandler(async (req, res, next) => {
 
-    const { status } = req.body;
+  const { status } = req.body;
 
-    if (!["accepted","reviewed", "rejected"].includes(status)) {
-      throw new ErrorHandler("Invalid status",400);
-    }
+  if (!["accepted", "reviewed", "rejected"].includes(status)) {
+    throw new ErrorHandler("Invalid status", 400);
+  }
 
-    const application = req.application;
+  const application = req.application;
 
-    if (!application) {
-      throw new ErrorHandler("Application not found",404);
-    }
+  if (!application) {
+    throw new ErrorHandler("Application not found", 404);
+  }
 
-    application.status = status;
-    await application.save();
+  if (["accepted", "rejected"].includes(application.status)) {
+    throw new ErrorHandler("Final status cannot be changed", 400);
+  }
 
-    res.status(200).json({
-      success: true,
-      message: "Application updated",
-      application,
-    });
-  
+  application.status = status;
+  await application.save();
+
+  res.status(200).json({
+    success: true,
+    message: "Application updated",
+    application,
+  });
+
 });
