@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import API from "../services/api";
 import Loader from "../components/Loader"; // ✅ import loader
+import toast from "react-hot-toast"; // ✅ import toast
 
 const Register = () => {
   const navigate = useNavigate();
@@ -26,7 +27,7 @@ const Register = () => {
     e.preventDefault();
 
     if (form.password !== form.confirmPassword) {
-      alert("Passwords do not match");
+      toast.error("Passwords do not match");
       return;
     }
 
@@ -39,11 +40,11 @@ const Register = () => {
         password: form.password,
       });
 
-      alert("Registration successful");
+      toast.success("Registration successful");
       navigate("/login");
     } catch (err) {
       console.error(err);
-      alert("Registration failed");
+      toast.error("Registration failed");
     } finally {
       setLoading(false); // ✅ stop loading
     }

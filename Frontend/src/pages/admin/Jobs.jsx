@@ -2,6 +2,7 @@ import { useEffect, useState, useContext } from "react";
 import API from "../../services/api";
 import { AuthContext } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
 
 const AdminJobs = () => {
   const navigate = useNavigate();
@@ -10,7 +11,9 @@ const AdminJobs = () => {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [selectedJob, setSelectedJob] = useState(null);
 
+  // 🔹 Fetch jobs
   const fetchJobs = async () => {
     try {
       setLoading(true);
@@ -31,10 +34,10 @@ const AdminJobs = () => {
   };
 
   useEffect(() => {
-    if (token) fetchJobs(); // ✅ important fix
+    if (token) fetchJobs();
   }, [token]);
 
-  // delete job
+  // 🔹 Delete job
   const handleDelete = async (id) => {
     try {
       await API.delete(`/jobs/${id}`, {
@@ -44,9 +47,10 @@ const AdminJobs = () => {
       });
 
       setJobs((prev) => prev.filter((job) => job._id !== id));
+      toast.success("Job deleted successfully");
     } catch (err) {
       console.log(err.response);
-      alert(err.response?.data?.message || "Delete failed");
+      toast.error(err.response?.data?.message || "Delete failed");
     }
   };
 
@@ -63,29 +67,69 @@ const AdminJobs = () => {
           <p>No jobs available</p>
         ) : (
           jobs.map((job) => (
-            <div key={job._id} className="application-card">
-              <h3>{job.title}</h3>
-              <p>{job.company}</p>
-              <p>{job.location}</p>
+            <div key={job._id} className="job-card">
 
-              <button
-                onClick={() =>
-                  navigate(`/admin/jobs/${job._id}/applicants`)
-                }
-              >
-                View Applicants
-              </button>
+              <div className="job-header">
+                <h3>{job.title}</h3>
+                <span className="job-type">{job.jobType}</span>
+              </div>
 
-              <button
-                className="delete-btn"
-                onClick={() => handleDelete(job._id)}
-              >
-                Delete
-              </button>
+              <p className="company">{job.company}</p>
+              <p className="location">{job.location}</p>
+
+              <div className="job-footer">
+                <span className="salary">{job.salary}</span>
+
+                <div className="actions">
+                  <button
+                    onClick={() =>
+                      navigate(`/admin/jobs/${job._id}/applicants`)
+                    }
+                  >
+                    Applicants
+                  </button>
+
+                  <button
+                    className="delete-btn"
+                    onClick={() => setSelectedJob(job)}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+
             </div>
           ))
         )}
-      </div> {/* ✅ FIX: missing closing div */}
+      </div>
+
+      {/* 🔥 Modal (rendered once, outside map) */}
+      {selectedJob && (
+        <div className="modal-overlay">
+          <div className="modal">
+            <h3>Delete Job</h3>
+            <p>
+              Are you sure you want to delete{" "}
+              <strong>{selectedJob.title}</strong>?
+            </p>
+
+            <div className="modal-actions">
+              <button onClick={() => setSelectedJob(null)}>
+                Cancel
+              </button>
+
+              <button
+                onClick={() => {
+                  handleDelete(selectedJob._id);
+                  setSelectedJob(null);
+                }}
+              >
+                Confirm
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

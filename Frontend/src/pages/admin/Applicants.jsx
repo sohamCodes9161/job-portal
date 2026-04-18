@@ -2,7 +2,7 @@ import { useEffect, useState, useContext } from "react";
 import { useParams } from "react-router-dom";
 import API from "../../services/api";
 import { AuthContext } from "../../context/AuthContext";
-
+import { toast } from "react-hot-toast";
 const Applicants = () => {
     const { id } = useParams();
     const { token } = useContext(AuthContext);
@@ -54,7 +54,7 @@ const Applicants = () => {
 
         } catch (err) {
             console.log(err.response);
-            alert("Failed to update status");
+            toast.error("Failed to update status");
         }
     };
     return (
