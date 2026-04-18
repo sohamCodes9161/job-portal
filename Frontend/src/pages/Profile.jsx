@@ -4,57 +4,14 @@ import { AuthContext } from "../context/AuthContext";
 import toast from "react-hot-toast";
 
 const Profile = () => {
-  const { token } = useContext(AuthContext);
+  const { token, user, setUser } = useContext(AuthContext);
 
   const [userData, setUserData] = useState(null);
+  const [form, setForm] = useState({ name: "", email: "" });
+  const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [file, setFile] = useState(null);
 
-  const handleFileChange = (e) => {
-    const selectedFile = e.target.files[0];
-
-    if (!selectedFile) return;
-
-    // ✅ validation
-    if (selectedFile.type !== "application/pdf") {
-      toast.error("Only PDF allowed");
-      return;
-    }
-
-    if (selectedFile.size > 2 * 1024 * 1024) {
-      toast.error("File must be less than 2MB");
-      return;
-    }
-
-    setFile(selectedFile);
-  };
-
-  const handleUpload = async () => {
-    if (!file) {
-      toast.error("Please select a file");
-      return;
-    }
-
-    try {
-      const formData = new FormData();
-      formData.append("resume", file);
-
-      await API.post("/users/upload-resume", formData, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "multipart/form-data",
-        },
-      });
-
-      toast.success("Resume uploaded");
-
-      fetchProfile(); // 🔥 refresh data
-    } catch (err) {
-      console.log(err.response);
-      toast.error("Upload failed");
-    }
-  };
-
+  // 🔹 Fetch profile
   const fetchProfile = async () => {
     try {
       const res = await API.get("/users/me", {
@@ -65,7 +22,6 @@ const Profile = () => {
 
       setUserData(res.data.user);
     } catch (err) {
-      console.log(err.response);
       toast.error("Failed to load profile");
     } finally {
       setLoading(false);
@@ -76,6 +32,53 @@ const Profile = () => {
     if (token) fetchProfile();
   }, [token]);
 
+  // 🔹 Sync form with userData
+  useEffect(() => {
+    if (userData) {
+      setForm({
+        name: userData.name,
+        email: userData.email,
+      });
+    }
+  }, [userData]);
+
+  // 🔹 Handle input change
+  const handleChange = (e) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  // 🔹 Save changes
+  const handleSave = async () => {
+    try {
+      const res = await API.put(`/users/${userData.id}`, form, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      toast.success("Profile updated");
+
+      setUserData(res.data.user);   // update local
+      setUser(res.data.user);       // update global context
+      setIsEditing(false);
+    } catch (err) {
+      console.log(err.response);
+      toast.error("Update failed");
+    }
+  };
+
+  // 🔹 Cancel edit
+  const handleCancel = () => {
+    setForm({
+      name: userData.name,
+      email: userData.email,
+    });
+    setIsEditing(false);
+  };
+
   if (loading) return <p>Loading profile...</p>;
 
   return (
@@ -83,22 +86,48 @@ const Profile = () => {
       <h2>My Profile</h2>
 
       <div className="profile-card">
-        <p><strong>Name:</strong> {userData?.name}</p>
-        <p><strong>Email:</strong> {userData?.email}</p>
-        <p><strong>Role:</strong> {userData?.role}</p>
+
+        {/* Name */}
+        <div className="form-group">
+          <label>Name</label>
+          {isEditing ? (
+            <input
+              name="name"
+              value={form.name}
+              onChange={handleChange}
+            />
+          ) : (
+            <p>{userData.name}</p>
+          )}
+        </div>
+
+        {/* Email */}
+        <div className="form-group">
+          <label>Email</label>
+          {isEditing ? (
+            <input
+              name="email"
+              value={form.email}
+              onChange={handleChange}
+            />
+          ) : (
+            <p>{userData.email}</p>
+          )}
+        </div>
+
+        {/* Role */}
+        <p><strong>Role:</strong> {userData.role}</p>
 
         {/* Resume */}
         <div className="resume-section">
           <h4>Resume</h4>
-          <div className="upload-section">
-            <input type="file" onChange={handleFileChange} />
-            <button onClick={handleUpload}>Upload Resume</button>
-          </div>
+
           {userData?.resume?.url ? (
             <a
               href={`https://docs.google.com/gview?url=${userData.resume.url}&embedded=true`}
               target="_blank"
               rel="noopener noreferrer"
+              className="resume-btn"
             >
               View Resume
             </a>
@@ -106,6 +135,23 @@ const Profile = () => {
             <p>No resume uploaded</p>
           )}
         </div>
+
+        {/* 🔥 Actions */}
+        <div className="profile-actions">
+          {!isEditing ? (
+            <button onClick={() => setIsEditing(true)}>
+              Edit Profile
+            </button>
+          ) : (
+            <>
+              <button onClick={handleSave}>Save</button>
+              <button onClick={handleCancel} className="cancel-btn">
+                Cancel
+              </button>
+            </>
+          )}
+        </div>
+
       </div>
     </div>
   );
