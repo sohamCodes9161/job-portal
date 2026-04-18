@@ -26,7 +26,7 @@ const Login = () => {
 
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
-
+      console.log(res.data.user);
       navigate("/");
     } catch (error) {
       setError(error.response?.data?.message || "Login failed");
