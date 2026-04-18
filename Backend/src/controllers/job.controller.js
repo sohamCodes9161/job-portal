@@ -116,3 +116,39 @@ export const deleteJob = asyncHandler(async (req, res, next) => {
       message: "Job deleted successfully",
     });
 });
+
+
+export const getDashboardStats = async (req, res) => {
+  try {
+    const adminId = req.user._id;
+
+    // 1️⃣ Get jobs created by admin
+    const jobs = await Job.find({ createdBy: adminId });
+
+    const jobIds = jobs.map((job) => job._id);
+
+    // 2️⃣ Count total applicants
+    const totalApplicants = await Application.countDocuments({
+      job: { $in: jobIds },
+    });
+
+    // 3️⃣ Recent jobs (latest 5)
+    const recentJobs = await Job.find({ createdBy: adminId })
+      .sort({ createdAt: -1 })
+      .limit(5);
+
+    res.status(200).json({
+      success: true,
+      stats: {
+        totalJobs: jobs.length,
+        totalApplicants,
+        recentJobs,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch dashboard stats",
+    });
+  }
+};

@@ -7,7 +7,8 @@ import {
   getJobById,
   updateJob,
   deleteJob,
-  getMyJobs, // ✅ ADD THIS
+  getMyJobs,
+  getDashboardStats, // ✅ ADD THIS
 } from "../controllers/job.controller.js";
 
 import {
@@ -40,6 +41,15 @@ router.get(
   authMiddleware,
   authorizeRoles("admin"),
   getMyJobs
+);
+
+// 🔹 Dashboard stats (admin only)
+
+router.get(
+  "/dashboard-stats",
+  authMiddleware,
+  authorizeRoles("admin"),
+  getDashboardStats
 );
 
 // Create job (admin only)

@@ -62,7 +62,7 @@ export const authorizeRoles = (...roles) => {
 export const validateObjectId = (paramName) => (req, res, next) => {
   const id = req.params[paramName];
 
-  if (!mongoose.Types.ObjectId.isValid(id)) {
+  if (id && !mongoose.Types.ObjectId.isValid(id)) {
     return next(new ErrorHandler("Invalid ID format", 400));
   }
 
