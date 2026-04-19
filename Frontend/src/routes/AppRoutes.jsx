@@ -1,5 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 
+import EditJob from "../pages/admin/EditJob";
 // Pages
 import Login from "../pages/Login";
 import Register from "../pages/Register";
@@ -50,7 +51,7 @@ const AppRoutes = () => {
         </Route>
 
       </Route>
-
+       <Route path="/admin/jobs/:id/edit" element={<EditJob />} />
       {/* Routes WITHOUT Navbar */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />

@@ -1037,3 +1037,7 @@ nav a:hover {
 .cancel-btn {
   background: #e5e7eb;
 }
+
+.job-form textarea {
+  min-height: 100px;
+}

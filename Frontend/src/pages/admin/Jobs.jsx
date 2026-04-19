@@ -104,6 +104,10 @@ const AdminJobs = () => {
                   >
                     Delete
                   </button>
+
+                  <button onClick={() => navigate(`/admin/jobs/${job._id}/edit`)}>
+                    Edit Job
+                  </button>
                 </div>
               </div>
 
