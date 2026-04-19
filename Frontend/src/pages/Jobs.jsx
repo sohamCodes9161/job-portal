@@ -10,35 +10,42 @@ const Jobs = () => {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+
+
   // fetch jobs
-  const fetchJobs = async (query = "") => {
+  const fetchJobs = async () => {
     try {
-      setError("");
       setLoading(true);
 
-      const res = await API.get(`/jobs?search=${query}`);
+      const res = await API.get(
+        `/jobs?search=${search}&page=${page}&limit=5`
+      );
+
       setJobs(res.data.jobs || []);
+      setTotalPages(res.data.totalPages || 1);
+
     } catch (err) {
-      setError("Failed to load jobs");
+      console.log(err);
     } finally {
       setLoading(false);
     }
   };
-
   // load on page open
   useEffect(() => {
     fetchJobs();
-  }, []);
+  }, [page, search]);
 
-if (loading) {
-  return (
-    <div className="jobs-grid">
-      {[...Array(6)].map((_, i) => (
-        <JobCardSkeleton key={i} />
-      ))}
-    </div>
-  );
-}
+  if (loading) {
+    return (
+      <div className="jobs-grid">
+        {[...Array(6)].map((_, i) => (
+          <JobCardSkeleton key={i} />
+        ))}
+      </div>
+    );
+  }
   if (error) return <p>{error}</p>;
 
 
@@ -56,7 +63,10 @@ if (loading) {
           type="text"
           placeholder="Search jobs..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setPage(1); // reset page
+            setSearch(e.target.value);
+          }}
         />
 
         <button
@@ -92,6 +102,25 @@ if (loading) {
         )}
       </div>
 
+      <div className="pagination">
+
+        <button
+          disabled={page === 1}
+          onClick={() => setPage(page - 1)}
+        >
+          Prev
+        </button>
+
+        <span>Page {page} of {totalPages}</span>
+
+        <button
+          disabled={page === totalPages}
+          onClick={() => setPage(page + 1)}
+        >
+          Next
+        </button>
+
+      </div>
     </div>
   );
 };

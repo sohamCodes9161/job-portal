@@ -8,89 +8,98 @@ import ErrorHandler from "../utils/errorHandler.js";
 
 export const createJob = asyncHandler(async (req, res, next) => {
 
-    const { title, description, company, location, salary, jobType } = req.body;
+  const { title, description, company, location, salary, jobType } = req.body;
 
-    // 1. Validate input
-    if (!title || !description || !company || !location || !salary) {
-      throw new ErrorHandler("All required fields must be provided",400);
-    }
+  // 1. Validate input
+  if (!title || !description || !company || !location || !salary) {
+    throw new ErrorHandler("All required fields must be provided", 400);
+  }
 
-    // 2. Create job
-    const job = await Job.create({
-      title,
-      description,
-      company,
-      location,
-      salary,
-      jobType,
-      createdBy: req.user._id, // 🔥 IMPORTANT
-    });
+  // 2. Create job
+  const job = await Job.create({
+    title,
+    description,
+    company,
+    location,
+    salary,
+    jobType,
+    createdBy: req.user._id, // 🔥 IMPORTANT
+  });
 
-    // 3. Send response
-    res.status(201).json({
-      success: true,
-      message: "Job created successfully",
-      job,
-    });
+  // 3. Send response
+  res.status(201).json({
+    success: true,
+    message: "Job created successfully",
+    job,
+  });
 });
 
 
 export const getAllJobs = asyncHandler(async (req, res, next) => {
   const resultPerPage = 5;
 
-  console.log("QUERY:", req.query); // 👈 ADD THIS
-
+  // 🔥 Step 1: Apply search + filter ONLY (no pagination yet)
   const apiFeatures = new ApiFeatures(Job.find(), req.query)
     .search()
-    .filter()
-    .sort()
-    .pagination(resultPerPage);
+    .filter();
 
+  // 🔥 Step 2: Count total jobs BEFORE pagination
+  const totalJobs = await apiFeatures.query.clone().countDocuments();
+
+  // 🔥 Step 3: Apply sort + pagination
+  apiFeatures.sort().pagination(resultPerPage);
+
+  // 🔥 Step 4: Fetch jobs
   const jobs = await apiFeatures.query.populate(
     "createdBy",
     "name email"
   );
 
+  // 🔥 Step 5: Calculate total pages
+  const totalPages = Math.ceil(totalJobs / resultPerPage);
+
   res.status(200).json({
     success: true,
-    count: jobs.length,
     jobs,
+    totalJobs,
+    totalPages,
+    currentPage: Number(req.query.page) || 1,
   });
 });
 export const getJobById = asyncHandler(async (req, res, next) => {
 
-    const job = await Job.findById(req.params.id).populate(
-      "createdBy",
-      "name email"
-    );
+  const job = await Job.findById(req.params.id).populate(
+    "createdBy",
+    "name email"
+  );
 
-    if (!job) {
-      throw new ErrorHandler("Job not found",404);
-    }
+  if (!job) {
+    throw new ErrorHandler("Job not found", 404);
+  }
 
-    res.status(200).json({
-      success: true,
-      job,
-    });
+  res.status(200).json({
+    success: true,
+    job,
+  });
 });
 
 export const updateJob = asyncHandler(async (req, res, next) => {
 
-    // Update
-    const updatedJob = await Job.findByIdAndUpdate(
-      req.job.id,
-      req.body,
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
+  // Update
+  const updatedJob = await Job.findByIdAndUpdate(
+    req.job.id,
+    req.body,
+    {
+      new: true,
+      runValidators: true,
+    }
+  );
 
-    res.status(200).json({
-      success: true,
-      message: "Job updated successfully",
-      job: updatedJob,
-    });
+  res.status(200).json({
+    success: true,
+    message: "Job updated successfully",
+    job: updatedJob,
+  });
 
 });
 export const getMyJobs = asyncHandler(async (req, res) => {
@@ -104,17 +113,17 @@ export const getMyJobs = asyncHandler(async (req, res) => {
 });
 export const deleteJob = asyncHandler(async (req, res, next) => {
 
-    const job = req.job; // from middleware
+  const job = req.job; // from middleware
 
-    // 🔥 Delete related applications
-    await Application.deleteMany({ job: job._id });
+  // 🔥 Delete related applications
+  await Application.deleteMany({ job: job._id });
 
-    await job.deleteOne();
+  await job.deleteOne();
 
-    res.status(200).json({
-      success: true,
-      message: "Job deleted successfully",
-    });
+  res.status(200).json({
+    success: true,
+    message: "Job deleted successfully",
+  });
 });
 
 
