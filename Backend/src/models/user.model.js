@@ -30,9 +30,12 @@ const userSchema = new mongoose.Schema(
     },
 
     resume: {
-    url: String,
-    public_id: String,
-}
+      url: String,
+      public_id: String,
+    },
+  refreshToken: {
+      type: String,
+    }
   },
   { timestamps: true }
 );

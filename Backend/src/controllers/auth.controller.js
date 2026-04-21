@@ -3,45 +3,61 @@ import jwt from "jsonwebtoken";
 import asyncHandler from "../middleware/asyncHandler.js";
 import ErrorHandler from "../utils/errorHandler.js";
 
-// Generate Token
-const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, {
-    expiresIn: "7d",
-  });
+/* ================================
+   🔐 TOKEN GENERATORS
+================================ */
+
+const generatetoken = (user) => {
+  return jwt.sign(
+    { id: user._id, role: user.role },
+    process.env.JWT_SECRET,
+    { expiresIn: "1m"  } // short-lived
+  );
 };
 
+const generateRefreshToken = (user) => {
+  return jwt.sign(
+    { id: user._id },
+    process.env.REFRESH_TOKEN_SECRET,
+    { expiresIn: "7d" } // long-lived
+  );
+};
+
+/* ================================
+   🔑 LOGIN
+================================ */
 
 export const loginUser = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
-  // 1. Validate input
   if (!email || !password) {
     throw new ErrorHandler("Email and password required", 400);
   }
 
-  // 2. Find user + include password
   const user = await User.findOne({ email }).select("+password");
 
-  // 3. Check user exists
   if (!user) {
     throw new ErrorHandler("Invalid credentials", 401);
   }
 
-  // 4. Compare password
   const isMatch = await user.comparePassword(password);
 
   if (!isMatch) {
     throw new ErrorHandler("Invalid credentials", 401);
   }
 
-  // 5. Generate token
-  const token = generateToken(user._id);
+  const token = generatetoken(user);
+  const refreshToken = generateRefreshToken(user);
 
-  // 6. Send response
+  // 💾 Save refresh token in DB
+  user.refreshToken = refreshToken;
+  await user.save();
+
   res.status(200).json({
     success: true,
     message: "Login successful",
     token,
+    refreshToken,
     user: {
       id: user._id,
       name: user.name,
@@ -51,44 +67,98 @@ export const loginUser = asyncHandler(async (req, res) => {
   });
 });
 
-export const registerUser = asyncHandler( async (req, res, next) => {
-  
-    const { name, email, password, role } = req.body;
+/* ================================
+   📝 REGISTER
+================================ */
 
-    // 1. Validate input
-    if (!name || !email || !password) {
-      throw new ErrorHandler("All required fields must be provided",400);
-    }
+export const registerUser = asyncHandler(async (req, res) => {
+  const { name, email, password } = req.body;
 
-    // 2. Check existing user
-    const existingUser = await User.findOne({ email });
+  if (!name || !email || !password) {
+    throw new ErrorHandler("All required fields must be provided", 400);
+  }
 
-    if (existingUser) {
-      throw new ErrorHandler("User already exist",400);
-    }
-    
-    // 3. Create user
-    const user = await User.create({
-      name,
-      email,
-      password,
-      role:"user",
-    });
+  const existingUser = await User.findOne({ email });
 
-    // 4. Generate token
-    const token = generateToken(user._id);
+  if (existingUser) {
+    throw new ErrorHandler("User already exists", 400);
+  }
 
-    // 5. Send response
-    res.status(201).json({
-      success: true,
-      message: "User registered successfully",
-      token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      },
-    });
+  const user = await User.create({
+    name,
+    email,
+    password,
+    role: "user",
+  });
+
+  const token = generatetoken(user);
+  const refreshToken = generateRefreshToken(user);
+
+  user.refreshToken = refreshToken;
+  await user.save();
+
+  res.status(201).json({
+    success: true,
+    message: "User registered successfully",
+    token,
+    refreshToken,
+    user: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
+  });
 });
 
+/* ================================
+   🔄 REFRESH TOKEN
+================================ */
+
+export const refreshtoken = asyncHandler(async (req, res) => {
+  const { refreshToken } = req.body;
+
+  if (!refreshToken) {
+    throw new ErrorHandler("No refresh token provided", 401);
+  }
+
+  try {
+    const decoded = jwt.verify(
+      refreshToken,
+      process.env.REFRESH_TOKEN_SECRET
+    );
+
+    const user = await User.findById(decoded.id);
+
+    if (!user || user.refreshToken !== refreshToken) {
+      throw new ErrorHandler("Invalid refresh token", 403);
+    }
+
+    const newtoken = generatetoken(user);
+
+    res.status(200).json({
+      success: true,
+      token: newtoken,
+    });
+  } catch (err) {
+    throw new ErrorHandler("Refresh token expired or invalid", 403);
+  }
+});
+
+/* ================================
+   🚪 LOGOUT
+================================ */
+
+export const logoutUser = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user.id);
+
+  if (user) {
+    user.refreshToken = null;
+    await user.save();
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Logged out successfully",
+  });
+});

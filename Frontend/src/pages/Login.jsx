@@ -8,6 +8,7 @@ const Login = () => {
   const { login } = useContext(AuthContext);
 
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -23,19 +24,37 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
 
     try {
       const res = await API.post("/users/login", formData);
 
-      const { user, token } = res.data;
+      // backend response (your actual structure)
+      const { user, token, refreshToken } = res.data;
 
-      // 🔥 IMPORTANT: use AuthContext instead of localStorage directly
-      await login(user, token);
+      // safety check (prevents silent bugs)
+      if (!token || !refreshToken || !user) {
+        throw new Error("Invalid login response from server");
+      }
+
+      // context handles:
+      // - localStorage
+      // - axios sync
+      // - state update
+      login(user, token, refreshToken);
 
       setError("");
       navigate("/");
     } catch (error) {
-      setError(error.response?.data?.message || "Login failed");
+      console.log("Login error:", error);
+
+      setError(
+        error.response?.data?.message ||
+          error.message ||
+          "Login failed"
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -55,6 +74,7 @@ const Login = () => {
               value={formData.email}
               onChange={handleChange}
               placeholder="Enter your email"
+              required
             />
           </div>
 
@@ -66,17 +86,23 @@ const Login = () => {
               value={formData.password}
               onChange={handleChange}
               placeholder="Enter your password"
+              required
             />
           </div>
 
-          <button type="submit" className="auth-button">
-            Login
+          <button
+            type="submit"
+            className="auth-button"
+            disabled={loading}
+          >
+            {loading ? "Logging in..." : "Login"}
           </button>
         </form>
 
         <div className="auth-footer">
           <p>
-            Don't have an account? <Link to="/register">Register</Link>
+            Don't have an account?{" "}
+            <Link to="/register">Register</Link>
           </p>
         </div>
       </div>

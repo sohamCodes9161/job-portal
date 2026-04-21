@@ -13,37 +13,46 @@ import asyncHandler from "./asyncHandler.js";
  * Verifies JWT and attaches user to req
  */
 export const authMiddleware = asyncHandler(async (req, res, next) => {
-  let token;
+  const authHeader = req.headers.authorization;
 
-  // 1. Extract token
-  if (
-    req.headers.authorization &&
-    req.headers.authorization.startsWith("Bearer")
-  ) {
-    token = req.headers.authorization.split(" ")[1];
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({
+      success: false,
+      message: "NO_TOKEN"
+    });
   }
 
-  // 2. Token missing
-  if (!token) {
-    throw new ErrorHandler("Token not provided", 401);
+  const token = authHeader.split(" ")[1];
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    const user = await User.findById(decoded.id).select("-password");
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "USER_NOT_FOUND"
+      });
+    }
+
+    req.user = user;
+    next();
+
+  } catch (err) {
+    if (err.name === "TokenExpiredError") {
+      return res.status(401).json({
+        success: false,
+        message: "TOKEN_EXPIRED"
+      });
+    }
+
+    return res.status(401).json({
+      success: false,
+      message: "INVALID_TOKEN"
+    });
   }
-
-  // 3. Verify token
-  const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-  // 4. Get user
-  const user = await User.findById(decoded.id).select("-password");
-
-  if (!user) {
-    throw new ErrorHandler("User no longer exists", 401);
-  }
-
-  // 5. Attach user
-  req.user = user;
-
-  next();
 });
-
 /**
  * 🔒 ROLE AUTHORIZATION
  */

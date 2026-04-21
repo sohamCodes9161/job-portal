@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import API from "../../services/api";
 import { AuthContext } from "../../context/AuthContext";
 import { toast } from "react-hot-toast";
-import "../../styles/applications.css";
+
 
 const Applicants = () => {
     const { id } = useParams();
