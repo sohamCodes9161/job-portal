@@ -35,6 +35,21 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem("token");
   };
 
+  const fetchUser = async (token) => {
+    try {
+      const res = await API.get("/users/me", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      setUser(res.data.user);
+    } catch (err) {
+      console.log(err);
+      setUser(null);
+    }
+  };
+
   return (
     <AuthContext.Provider value={{ user, token, login, logout }}>
       {children}

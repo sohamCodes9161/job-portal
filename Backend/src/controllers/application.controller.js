@@ -48,18 +48,16 @@ export const getMyApplications = asyncHandler(async (req, res, next) => {
 });
 
 export const getJobApplicants = asyncHandler(async (req, res, next) => {
-
   const jobId = req.params.id;
 
   const applications = await Application.find({ job: jobId })
-    .populate("user", "name email");
+    .populate("user", "name email resume") // ✅ FIXED
 
   res.status(200).json({
     success: true,
     count: applications.length,
     applications,
   });
-
 });
 
 export const updateApplicationStatus = asyncHandler(async (req, res, next) => {

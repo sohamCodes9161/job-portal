@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import API from "../services/api";
+import { AuthContext } from "../context/AuthContext";
 
 const Login = () => {
   const navigate = useNavigate();
+  const { login } = useContext(AuthContext);
+
   const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
@@ -24,9 +27,12 @@ const Login = () => {
     try {
       const res = await API.post("/users/login", formData);
 
-      localStorage.setItem("token", res.data.token);
-      localStorage.setItem("user", JSON.stringify(res.data.user));
-      console.log(res.data.user);
+      const { user, token } = res.data;
+
+      // 🔥 IMPORTANT: use AuthContext instead of localStorage directly
+      await login(user, token);
+
+      setError("");
       navigate("/");
     } catch (error) {
       setError(error.response?.data?.message || "Login failed");
@@ -63,7 +69,9 @@ const Login = () => {
             />
           </div>
 
-          <button type="submit" className="auth-button">Login</button>
+          <button type="submit" className="auth-button">
+            Login
+          </button>
         </form>
 
         <div className="auth-footer">
@@ -71,7 +79,6 @@ const Login = () => {
             Don't have an account? <Link to="/register">Register</Link>
           </p>
         </div>
-
       </div>
     </div>
   );

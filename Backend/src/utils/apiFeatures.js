@@ -5,41 +5,52 @@ class ApiFeatures {
   }
 
   // 🔍 Search
-search() {
-  if (this.queryString.search) {
-    const keyword = this.queryString.search;
+  search() {
+    if (this.queryString.search) {
+      const keyword = this.queryString.search;
 
-    this.query = this.query.find({
-      $or: [
-        { title: { $regex: keyword, $options: "i" } },
-        { company: { $regex: keyword, $options: "i" } },
-      ],
-    });
+      this.query = this.query.find({
+        $or: [
+          { title: { $regex: keyword, $options: "i" } },
+          { company: { $regex: keyword, $options: "i" } },
+        ],
+      });
+    }
+
+    return this;
   }
 
-  return this;
-}
-
   // 🎯 Filter
-filter() {
-  const queryObj = { ...this.queryString };
+  filter() {
+    const queryObj = { ...this.queryString };
 
-  const excludedFields = ["search", "page", "limit", "sort"];
-  excludedFields.forEach((el) => delete queryObj[el]);
+    const excludedFields = ["search", "page", "limit", "sort"];
+    excludedFields.forEach((el) => delete queryObj[el]);
 
-  let queryStr = JSON.stringify(queryObj);
-  queryStr = queryStr.replace(
-    /\b(gte|lte|gt|lt)\b/g,
-    (match) => `$${match}`
-  );
+    // 🔥 HANDLE ARRAY FILTERS (jobType, location)
+    if (queryObj.jobType) {
+      queryObj.jobType = { $in: queryObj.jobType.split(",") };
+    }
 
-  const filters = JSON.parse(queryStr);
+    if (this.queryString.location) {
+      const words = this.queryString.location.split(" ");
 
-  this.query = this.query.find(filters);
+      this.query = this.query.find({
+        location: {
+          $in: words.map((word) => new RegExp(word, "i")),
+        },
+      });
+    }
 
-  return this;
-}
+    // 🔥 REMOVE EMPTY VALUES
+    Object.keys(queryObj).forEach((key) => {
+      if (!queryObj[key]) delete queryObj[key];
+    });
 
+    this.query = this.query.find(queryObj);
+
+    return this;
+  }
   // 📄 Pagination
   pagination(resultPerPage = 10) {
     const currentPage = Number(this.queryString.page) || 1;
